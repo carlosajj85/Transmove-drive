@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="description" content="Aplicativo profissional para motoristas parceiros TransMove" />
+    <title>TransMove Driver - Painel do Motorista</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary: #22c55e;
+            --secondary-dark: #16a34a;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --warning: #f59e0b;
+            --info: #38bdf8;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --dark-lighter: #334155;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --success: #10b981;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #ec4899 100%);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .logo i {
+            font-size: 24px;
+        }
+
+        .driver-status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .driver-status:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary);
+        }
+
+        .status-indicator.offline {
+            background: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            position: relative;
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .header-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--dark-light);
+            border-radius: var(--radius);
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .login-title {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--light);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: var(--dark);
+            border: 2px solid var(--dark-lighter);
+            border-radius: var(--radius-sm);
+            color: var(--light);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--info);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            display: none;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .welcome-message h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .welcome-message p {
+            color: var(--gray);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--dark-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-icon.earnings {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--secondary);
+        }
+
+        .stat-icon.rides {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--primary);
+        }
+
+        .stat-icon.rating {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .stat-icon.time {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--info);
+        }
+
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Available Rides */
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rides-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .ride-card {
+            background: var(--dark-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .ride-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .ride-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .ride-distance {
+            color: var(--gray);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ride-locations {
+            margin-bottom: 20px;
+        }
+
+        .location {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .location-icon {
+            margin-right: 12px;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .location-text strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .location-text span {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .ride-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .ride-passenger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .passenger-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .passenger-info h4 {
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .passenger-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .ride-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to right, var(--primary-dark), #5b21b6);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--dark-lighter);
+            color: var(--light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray);
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, var(--secondary), var(--secondary-dark));
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(to right, var(--secondary-dark), #15803d);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Panic Button */
+        .panic-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.2) 100%);
+            border-radius: var(--radius);
+            text-align: center;
+            border: 2px dashed rgba(239, 68, 68, 0.3);
+        }
+
+        .panic-title {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--danger);
+        }
+
+        .panic-description {
+            color: var(--gray);
+            margin-bottom: 24px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .panic-btn {
+            background: linear-gradient(to right, var(--danger), var(--danger-dark));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto;
+            transition: var(--transition);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .panic-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+
+        .panic-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--dark-light);
+            border-radius: var(--radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--light);
+        }
+
+        /* Active Ride */
+        .active-ride-container {
+            background: var(--dark-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .active-ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .active-ride-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ride-timer {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--info);
+        }
+
+        .ride-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .ride-progress:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--dark-lighter);
+            z-index: 1;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--dark-lighter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            color: var(--gray);
+        }
+
+        .step-icon.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .step-label.active {
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 14px 16px;
+            }
+            
+            .logo span {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+            
+            .stats-cards, .rides-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .ride-footer {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            
+            .ride-actions {
+                width: 100%;
+            }
+            
+            .btn {
+                flex: 1;
+            }
+            
+            .ride-progress {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .ride-progress:before {
+                display: none;
+            }
+            
+            .progress-step {
+                flex-direction: row;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header (visible only after login) -->
+        <header class="app-header" id="appHeader" style="display: none;">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-car"></i>
+                    <span>TransMove Driver</span>
+                </div>
+                <div class="driver-status" onclick="toggleDriverStatus()">
+                    <div class="status-indicator" id="statusIndicator"></div>
+                    <span id="statusText">Online</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-icon" onclick="showNotifications()">
+                    <i class="far fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge">3</span>
+                </div>
+                <div class="header-icon" onclick="showProfile()">
+                    <i class="far fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Login Screen -->
+        <div class="main-content" id="loginScreen">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="login-logo">
+                        <i class="fas fa-car-side"></i>
+                    </div>
+                    <h1 class="login-title">TransMove Driver</h1>
+                    <p class="login-subtitle">Acesse sua conta de motorista</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label">E-mail</label>
+                        <div class="input-with-icon">
+                            <i class="far fa-envelope"></i>
+                            <input type="email" id="loginEmail" class="form-input" placeholder="seu@email.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Senha</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" class="form-input" placeholder="Sua senha" required>
+                        </div>
+                    </div>
+                    
+                    <button class="login-btn" onclick="performLogin()">
+                        <i class="fas fa-sign-in-alt"></i> Entrar na Conta
+                    </button>
+                    
+                    <a href="#" class="forgot-password" onclick="showForgotPassword()">Esqueceu sua senha?</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (hidden by default) -->
+        <div class="main-content dashboard-container" id="dashboard">
+            <!-- Welcome and Stats -->
+            <div class="dashboard-header">
+                <div class="welcome-message">
+                    <h2>Olá, <span id="driverName">Carlos Silva</span>!</h2>
+                    <p>Bem-vindo de volta ao painel do motorista</p>
+                </div>
+                <div class="current-time" id="currentTime">10:30 AM</div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon earnings">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>R$ 247,50</h3>
+                        <p>Ganhos de hoje</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon rides">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>8</h3>
+                        <p>Corridas hoje</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon rating">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>4.9</h3>
+                        <p>Avaliação média</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon time">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>5.2h</h3>
+                        <p>Tempo online</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Ride -->
+            <div class="active-ride-container" id="activeRide">
+                <div class="active-ride-header">
+                    <div class="active-ride-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Corrida em Andamento</span>
+                    </div>
+                    <div class="ride-timer" id="rideTimer">00:00</div>
+                </div>
+                
+                <div class="ride-progress">
+                    <div class="progress-step">
+                        <div class="step-icon active">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="step-label active">Aceita</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-icon active">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="step-label active">Passageiro</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="step-label">Destino</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="step-label">Concluída</div>
+                    </div>
+                </div>
+                
+                <div class="ride-locations">
+                    <div class="location">
+                        <div class="location-icon">
+                            <i class="fas fa-map-pin"></i>
+                        </div>
+                        <div class="location-text">
+                            <strong>Partida</strong>
+                            <span id="currentPickup">Centro, Rua das Flores, 123</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location">
+                        <div class="location-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="location-text">
+                            <strong>Destino</strong>
+                            <span id="currentDestination">Bairro Sul, Av. Principal, 456</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ride-footer">
+                    <div class="ride-passenger">
+                        <div class="passenger-avatar">
+                            AS
+                        </div>
+                        <div class="passenger-info">
+                            <h4>Ana Souza</h4>
+                            <p>⭐ 4.8 • 127 corridas</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ride-actions">
+                        <button class="btn btn-secondary" onclick="cancelRide()">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button class="btn btn-success" onclick="completeRide()">
+                            <i class="fas fa-check"></i> Concluir
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Available Rides -->
+            <h2 class="section-title">
+                <i class="fas fa-list"></i>
+                <span>Corridas Disponíveis</span>
+            </h2>
+            
+            <div class="rides-container" id="ridesContainer">
+                <!-- Rides will be dynamically inserted here -->
+            </div>
+            
+            <!-- Panic Button Section -->
+            <div class="panic-section">
+                <h3 class="panic-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Botão de Emergência
+                </h3>
+                <p class="panic-description">
+                    Use este botão somente em situações de emergência. Um alerta será enviado imediatamente para a central de segurança da TransMove e para as autoridades locais.
+                </p>
+                <button class="panic-btn" onclick="triggerPanic()">
+                    <i class="fas fa-exclamation-circle"></i>
+                    EMERGÊNCIA
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Panic Confirmation -->
+    <div class="modal" id="panicModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Confirmar Emergência
+                </h3>
+                <button class="close-modal" onclick="closePanicModal()">&times;</button>
+            </div>
+            <p>Tem certeza que deseja acionar o botão de pânico? Esta ação irá:</p>
+            <ul style="margin: 15px 0 15px 20px; color: var(--gray);">
+                <li>Notificar a central de segurança da TransMove</li>
+                <li>Enviar sua localização para as autoridades</li>
+                <li>Gravar áudio do ambiente por 60 segundos</li>
+                <li>Disparar um alarme sonoro no aplicativo</li>
+            </ul>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closePanicModal()">
+                    Cancelar
+                </button>
+                <button class="btn btn-primary" style="flex: 1; background: var(--danger);" onclick="confirmPanic()">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Confirmar Emergência
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operação realizada com sucesso!</span>
+    </div>
+    
+    <script>
+        // Sample ride data
+        const availableRides = [
+            {
+                id: 1,
+                price: "R$ 24,50",
+                distance: "4.2 km",
+                pickup: "Centro Comercial Shopping Norte",
+                pickupDetails: "Entrada principal, próximo à loja A",
+                destination: "Jardim das Flores",
+                destinationDetails: "Rua das Acácias, 123",
+                passenger: {
+                    name: "Maria Santos",
+                    rating: 4.9,
+                    rides: 42,
+                    initials: "MS"
+                }
+            },
+            {
+                id: 2,
+                price: "R$ 18,30",
+                distance: "2.8 km",
+                pickup: "Avenida Paulista, 1000",
+                pickupDetails: "Em frente ao banco",
+                destination: "Metrô Consolação",
+                destinationDetails: "Saída da estação",
+                passenger: {
+                    name: "João Oliveira",
+                    rating: 4.7,
+                    rides: 18,
+                    initials: "JO"
+                }
+            },
+            {
+                id: 3,
+                price: "R$ 32,80",
+                distance: "7.5 km",
+                pickup: "Aeroporto Internacional",
+                pickupDetails: "Terminal de desembarque",
+                destination: "Hotel Plaza",
+                destinationDetails: "Recepção principal",
+                passenger: {
+                    name: "Roberto Costa",
+                    rating: 5.0,
+                    rides: 67,
+                    initials: "RC"
+                }
+            },
+            {
+                id: 4,
+                price: "R$ 15,90",
+                distance: "3.1 km",
+                pickup: "Hospital Santa Maria",
+                pickupDetails: "Entrada da emergência",
+                destination: "Farmácia Popular",
+                destinationDetails: "Rua das Flores, 45",
+                passenger: {
+                    name: "Ana Paula",
+                    rating: 4.8,
+                    rides: 23,
+                    initials: "AP"
+                }
+            }
+        ];
+        
+        // Application state
+        let isDriverOnline = true;
+        let activeRide = null;
+        let rideTimerInterval = null;
+        let rideStartTime = null;
+        
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const dashboard = document.getElementById('dashboard');
+        const appHeader = document.getElementById('appHeader');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const ridesContainer = document.getElementById('ridesContainer');
+        const activeRideContainer = document.getElementById('activeRide');
+        const panicModal = document.getElementById('panicModal');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const currentTimeElement = document.getElementById('currentTime');
+        const rideTimerElement = document.getElementById('rideTimer');
+        
+        // Initialize the app
+        function initApp() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 60000); // Update time every minute
+            
+            renderAvailableRides();
+            
+            // Check for saved session
+            const savedSession = localStorage.getItem('transmove_driver_session');
+            if (savedSession) {
+                const session = JSON.parse(savedSession);
+                if (session.isLoggedIn && session.expires > Date.now()) {
+                    // Auto login if session is valid
+                    performLogin(true);
+                }
+            }
+        }
+        
+        // Update current time
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('pt-BR', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false
+            });
+            currentTimeElement.textContent = timeString;
+        }
+        
+        // Perform login
+        function performLogin(autoLogin = false) {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!autoLogin) {
+                // Simple validation
+                if (!email || !password) {
+                    showToast('Por favor, preencha todos os campos', 'error');
+                    return;
+                }
+                
+                if (!email.includes('@')) {
+                    showToast('Por favor, insira um e-mail válido', 'error');
+                    return;
+                }
+                
+                // In a real app, this would be an API call
+                // For demo purposes, we'll simulate a successful login
+                
+                // Save session
+                const session = {
+                    isLoggedIn: true,
+                    email: email,
+                    expires: Date.now() + (24 * 60 * 60 * 1000) // 24 hours
+                };
+                localStorage.setItem('transmove_driver_session', JSON.stringify(session));
+                
+                showToast('Login realizado com sucesso!', 'success');
+            }
+            
+            // Hide login screen, show dashboard and header
+            loginScreen.style.display = 'none';
+            dashboard.style.display = 'block';
+            appHeader.style.display = 'flex';
+            
+            // Update driver name (in real app, this would come from API)
+            document.getElementById('driverName').textContent = "Carlos Silva";
+        }
+        
+        // Toggle driver status (online/offline)
+        function toggleDriverStatus() {
+            isDriverOnline = !isDriverOnline;
+            
+            if (isDriverOnline) {
+                statusIndicator.classList.remove('offline');
+                statusText.textContent = 'Online';
+                showToast('Você está online e visível para corridas', 'success');
+            } else {
+                statusIndicator.classList.add('offline');
+                statusText.textContent = 'Offline';
+                showToast('Você está offline e não receberá corridas', 'warning');
+            }
+        }
+        
+        // Render available rides
+        function renderAvailableRides() {
+            ridesContainer.innerHTML = '';
+            
+            availableRides.forEach(ride => {
+                const rideElement = document.createElement('div');
+                rideElement.className = 'ride-card';
+                rideElement.innerHTML = `
+                    <div class="ride-header">
+                        <div class="ride-price">${ride.price}</div>
+                        <div class="ride-distance">
+                            <i class="fas fa-route"></i>
+                            ${ride.distance}
+                        </div>
+                    </div>
+                    
+                    <div class="ride-locations">
+                        <div class="location">
+                            <div class="location-icon">
+                                <i class="fas fa-map-pin"></i>
+                            </div>
+                            <div class="location-text">
+                                <strong>Partida</strong>
+                                <span>${ride.pickup}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="location">
+                            <div class="location-icon">
+                                <i class="fas fa-flag-checkered"></i>
+                            </div>
+                            <div class="location-text">
+                                <strong>Destino</strong>
+                                <span>${ride.destination}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ride-footer">
+                        <div class="ride-passenger">
+                            <div class="passenger-avatar">
+                                ${ride.passenger.initials}
+                            </div>
+                            <div class="passenger-info">
+                                <h4>${ride.passenger.name}</h4>
+                                <p>⭐ ${ride.passenger.rating} • ${ride.passenger.rides} corridas</p>
+                            </div>
+                        </div>
+                        
+                        <div class="ride-actions">
+                            <button class="btn btn-secondary" onclick="declineRide(${ride.id})">
+                                <i class="fas fa-times"></i> Recusar
+                            </button>
+                            <button class="btn btn-success" onclick="acceptRide(${ride.id})">
+                                <i class="fas fa-check"></i> Aceitar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                ridesContainer.appendChild(rideElement);
+            });
+        }
+        
+        // Accept a ride
+        function acceptRide(rideId) {
+            const ride = availableRides.find(r => r.id === rideId);
+            
+            if (!ride) return;
+            
+            // Set active ride
+            activeRide = ride;
+            
+            // Show active ride container
+            activeRideContainer.style.display = 'block';
+            
+            // Update active ride details
+            document.getElementById('currentPickup').textContent = ride.pickup;
+            document.getElementById('currentDestination').textContent = ride.destination;
+            
+            // Start ride timer
+            rideStartTime = new Date();
+            startRideTimer();
+            
+            // Remove ride from available list
+            const rideIndex = availableRides.findIndex(r => r.id === rideId);
+            if (rideIndex > -1) {
+                availableRides.splice(rideIndex, 1);
+                renderAvailableRides();
+            }
+            
+            showToast(`Corrida aceita! Dirija-se até ${ride.pickup}`, 'success');
+        }
+        
+        // Start ride timer
+        function startRideTimer() {
+            if (rideTimerInterval) {
+                clearInterval(rideTimerInterval);
+            }
+            
+            rideTimerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = Math.floor((now - rideStartTime) / 1000); // Difference in seconds
+                
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                
+                rideTimerElement.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Complete active ride
+        function completeRide() {
+            if (!activeRide) return;
+            
+            // Stop timer
+            if (rideTimerInterval) {
+                clearInterval(rideTimerInterval);
+                rideTimerInterval = null;
+            }
+            
+            // Hide active ride container
+            activeRideContainer.style.display = 'none';
+            
+            // In a real app, this would send to backend
+            showToast(`Corrida concluída! Você ganhou ${activeRide.price}`, 'success');
+            
+            // Reset active ride
+            activeRide = null;
+            rideStartTime = null;
+            rideTimerElement.textContent = '00:00';
+        }
+        
+        // Cancel active ride
+        function cancelRide() {
+            if (!activeRide) return;
+            
+            if (confirm('Tem certeza que deseja cancelar esta corrida? Esta ação pode afetar sua avaliação.')) {
+                // Stop timer
+                if (rideTimerInterval) {
+                    clearInterval(rideTimerInterval);
+                    rideTimerInterval = null;
+                }
+                
+                // Hide active ride container
+                activeRideContainer.style.display = 'none';
+                
+                // Reset active ride
+                activeRide = null;
+                rideStartTime = null;
+                rideTimerElement.textContent = '00:00';
+                
+                showToast('Corrida cancelada', 'warning');
+            }
+        }
+        
+        // Decline a ride
+        function declineRide(rideId) {
+            const ride = availableRides.find(r => r.id === rideId);
+            if (!ride) return;
+            
+            // Remove ride from available list
+            const rideIndex = availableRides.findIndex(r => r.id === rideId);
+            if (rideIndex > -1) {
+                availableRides.splice(rideIndex, 1);
+                renderAvailableRides();
+            }
+            
+            showToast(`Corrida recusada`, 'warning');
+        }
+        
+        // Trigger panic button
+        function triggerPanic() {
+            panicModal.style.display = 'flex';
+        }
+        
+        // Close panic modal
+        function closePanicModal() {
+            panicModal.style.display = 'none';
+        }
+        
+        // Confirm panic
+        function confirmPanic() {
+            // In a real app, this would:
+            // 1. Send emergency signal to server
+            // 2. Share real-time location
+            // 3. Start audio recording
+            // 4. Notify authorities
+            
+            closePanicModal();
+            
+            // Show emergency confirmation
+            showToast('ALERTA DE EMERGÊNCIA ENVIADO! Ajuda está a caminho.', 'error');
+            
+            // Simulate emergency response
+            setTimeout(() => {
+                showToast('Central de segurança entrou em contato. Sua localização está sendo rastreada.', 'warning');
+            }, 3000);
+            
+            // Simulate police notification
+            setTimeout(() => {
+                showToast('Autoridades locais foram notificadas. Mantenha a calma.', 'warning');
+            }, 6000);
+        }
+        
+        // Show notifications
+        function showNotifications() {
+            showToast('Você tem 3 notificações não lidas', 'success');
+        }
+        
+        // Show profile
+        function showProfile() {
+            showToast('Abrindo perfil do motorista', 'success');
+        }
+        
+        // Show forgot password
+        function showForgotPassword() {
+            showToast('Redirecionando para recuperação de senha', 'success');
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            toast.classList.add(type);
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Initialize the app when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
